@@ -1,0 +1,83 @@
+# =====================================================================
+# ms-notificaciones - Configuracion YAML unica para LOCAL y RENDER.COM
+#
+# LOCAL (Laragon/MariaDB o docker-compose): funciona sin definir ninguna
+#   variable, usa los valores por defecto ${VAR:default}.
+#
+# RENDER (PostgreSQL nativo): definir en la pestana Environment:
+#   DB_URL      = jdbc:postgresql://<host>.render.com:5432/<database>
+#   DB_USER     = <usuario de la BD de Render>
+#   DB_PASSWORD = <password de la BD de Render>
+#   EUREKA_ENABLED = false   (en la nube no hay servidor Eureka)
+#
+# El driver JDBC y el dialecto de Hibernate se AUTODETECTAN a partir
+# de la URL (jdbc:mariadb -> MariaDB, jdbc:postgresql -> PostgreSQL).
+# =====================================================================
+spring:
+  application:
+    name: ms-notificaciones
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:3306/db_notificaciones}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 3000
+            read-timeout: 3000
+
+server:
+  port: ${PORT:8089}
+
+# URLs de microservicios (consumidos vía Feign)
+ms-equipos:
+  url: ${FEIGN_MS_EQUIPOS_URL:http://localhost:8082}
+ms-lubricantes:
+  url: ${FEIGN_MS_LUBRICANTES_URL:http://localhost:8083}
+ms-actividades:
+  url: ${FEIGN_MS_ACTIVIDADES_URL:http://localhost:8081}
+ms-usuarios:
+  url: ${FEIGN_MS_USUARIOS_URL:http://localhost:8088}
+ms-programacion:
+  url: ${FEIGN_MS_PROGRAMACION_URL:http://localhost:8084}
+ms-ejecucion:
+  url: ${FEIGN_MS_EJECUCION_URL:http://localhost:8085}
+ms-stock:
+  url: ${FEIGN_MS_STOCK_URL:http://localhost:8086}
+ms-notificaciones:
+  url: ${FEIGN_MS_NOTIFICACIONES_URL:http://localhost:8089}
+
+# Eureka - registro en el servidor de descubrimiento
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
+    fetch-registry: ${EUREKA_ENABLED:true}
+    register-with-eureka: ${EUREKA_ENABLED:true}
+  instance:
+    prefer-ip-address: true
+
+# Swagger / OpenAPI
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+# Logs (SLF4J)
+logging:
+  level:
+    com.sgli.notificaciones: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%level] %logger{36} - %msg%n"
